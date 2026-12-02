@@ -1,58 +1,68 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useStudents } from './use-students'
 import { useScreeningForm } from './use-screening-form'
 import { useSaveScreening } from './use-save-screening'
-import { validateStep1, validateStep2 } from '../_lib/validation'
+import { validateStep1 } from '../_lib/validation'
 import { createScreeningPayload } from '../_lib/mappers'
 
 export function useScreeningWizard() {
   const router = useRouter()
   const [currentStep, setCurrentStep] = useState(1)
+  const [validationError, setValidationError] = useState<string | null>(null)
 
   const studentsState = useStudents()
   const formState = useScreeningForm()
   const saveState = useSaveScreening()
 
+  const selectedStudentName = studentsState.selectedStudent?.name || 'Siswa'
+
+  const guttmanPreview = useMemo(
+    () => formState.computePreview(selectedStudentName),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [
+      formState.category,
+      formState.taskInputs,
+      selectedStudentName,
+    ]
+  )
+
   function handleNext() {
+    setValidationError(null)
     if (currentStep === 1) {
-      const val = validateStep1(studentsState.selectedStudentId)
+      const val = validateStep1(
+        studentsState.selectedStudentId,
+        formState.prerequisites
+      )
       if (!val.isValid) {
-        alert(val.message)
+        setValidationError(val.message || 'Lengkapi profil & prasyarat.')
         return
       }
       setCurrentStep(2)
     } else if (currentStep === 2) {
-      const val = validateStep2(formState.taskProofNotes)
-      if (!val.isValid) {
-        alert(val.message)
-        return
-      }
       setCurrentStep(3)
     } else if (currentStep === 3) {
       setCurrentStep(4)
-    } else if (currentStep === 4) {
-      formState.computeDiagnosis(studentsState.selectedStudent?.name || 'Siswa')
-      setCurrentStep(5)
     }
   }
 
   function handlePrev() {
+    setValidationError(null)
     setCurrentStep((prev) => Math.max(1, prev - 1))
   }
 
   async function handleSave() {
-    if (!studentsState.selectedStudentId || !formState.diagnosisResult) return
+    if (!studentsState.selectedStudentId) return
 
     const payload = createScreeningPayload({
       studentId: studentsState.selectedStudentId,
       category: formState.category,
-      taskName: formState.activeTaskGuide.name,
+      prerequisiteData: formState.prerequisites,
+      taskInputs: formState.taskInputs,
       taskProofNotes: formState.taskProofNotes,
       taskProofUrl: formState.taskProofUrl,
-      answers: formState.answers,
       dailyIndication: formState.dailyIndication,
       dailyGeneralNote: formState.dailyGeneralNote,
     })
@@ -73,6 +83,7 @@ export function useScreeningWizard() {
   return {
     currentStep,
     setCurrentStep,
+    validationError,
     handleNext,
     handlePrev,
     handleSave,
@@ -81,6 +92,7 @@ export function useScreeningWizard() {
     studentsState,
     formState,
     saveState,
+    guttmanPreview,
   }
 }
 

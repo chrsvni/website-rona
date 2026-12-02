@@ -8,6 +8,7 @@ import {
   BookOpen,
   LayoutDashboard,
   GraduationCap,
+  BarChart3,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
@@ -26,6 +27,7 @@ export function AdminNavbar() {
 
   const isMateriPage = pathname === '/admin/materi'
   const isGuruPage = pathname === '/admin/guru'
+  const isInstrumenPage = pathname === '/admin/instrumen'
 
   return (
     <header className="sticky top-0 z-50 w-full bg-[#001D39] text-white border-b border-[#4E8EA2]/40 shadow-lg shadow-black/20">
@@ -85,6 +87,18 @@ export function AdminNavbar() {
           >
             <BookOpen className="h-3.5 w-3.5" />
             <span>Kelola Materi (CRUD)</span>
+          </Link>
+
+          <Link
+            href="/admin/instrumen"
+            className={`px-3 py-1.5 rounded-lg transition-colors flex items-center gap-1.5 ${
+              isInstrumenPage
+                ? 'bg-[#7BBDE8] text-[#001D39] font-bold'
+                : 'hover:text-white hover:bg-white/10'
+            }`}
+          >
+            <BarChart3 className="h-3.5 w-3.5" />
+            <span>Ringkasan Data Uji</span>
           </Link>
         </nav>
 

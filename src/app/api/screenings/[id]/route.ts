@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getServerSession } from '@/lib/auth'
+import { resolveScreeningRegistrationNumber } from '@/lib/screening-registration'
 
 export async function GET(
   request: Request,
@@ -40,7 +41,13 @@ export async function GET(
       )
     }
 
-    return NextResponse.json({ success: true, data: screening })
+    const registrationNumber =
+      await resolveScreeningRegistrationNumber(screening)
+
+    return NextResponse.json({
+      success: true,
+      data: { ...screening, registrationNumber },
+    })
   } catch (error) {
     console.error('Error fetching screening detail:', error)
     const message =

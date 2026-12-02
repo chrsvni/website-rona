@@ -98,7 +98,7 @@ export function GuruHeroSection({ session }: GuruHeroSectionProps) {
                 </label>
                 <div className="text-sm font-semibold text-[#001D39] flex items-center gap-2">
                   <Compass className="h-4 w-4 text-[#4E8EA2]" />
-                  <span>Observasi Tugas & 8 Indikator</span>
+                  <span>10 Tugas Praktis &amp; Evaluasi Otomatis</span>
                 </div>
               </div>
 
@@ -106,11 +106,11 @@ export function GuruHeroSection({ session }: GuruHeroSectionProps) {
 
               <div className="flex-1 w-full">
                 <label className="text-[11px] font-bold uppercase tracking-wider text-[#49769F] block mb-1">
-                  Sistem Rekomendasi
+                  Hasil Skrining
                 </label>
                 <div className="text-sm font-semibold text-[#001D39] flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Otomatis & Terstandar Sistem</span>
+                  <span>Skor 0–10 &amp; Kategori Risiko</span>
                 </div>
               </div>
 

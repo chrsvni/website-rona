@@ -23,7 +23,7 @@ export function ScreeningNavigation({
       <Button
         variant="ghost"
         size="sm"
-        disabled={currentStep === 1 || isSubmitting}
+        disabled={currentStep === 1 || isSubmitting || Boolean(savedScreeningId)}
         onClick={onPrev}
         className="flex items-center gap-1.5 text-xs text-[#001D39]"
       >
@@ -31,20 +31,24 @@ export function ScreeningNavigation({
         Kembali
       </Button>
 
-      {currentStep < 5 && (
+      {currentStep < 4 && (
         <Button
           size="sm"
           onClick={onNext}
           className="bg-gradient-to-r from-[#0A4174] to-[#4E8EA2] text-white rounded-full px-5 text-xs font-bold shadow-md flex items-center gap-1.5"
         >
           <span>
-            {currentStep === 4 ? 'Kalkulasi Rekomendasi Sistem' : 'Lanjutkan'}
+            {currentStep === 1
+              ? 'Mulai Tugas Siswa'
+              : currentStep === 2
+                ? 'Lihat Hasil Pengamatan'
+                : 'Lihat Ringkasan Skor'}
           </span>
           <ArrowRight className="h-3.5 w-3.5" />
         </Button>
       )}
 
-      {currentStep === 5 && savedScreeningId && (
+      {currentStep === 4 && savedScreeningId && (
         <Button
           size="sm"
           variant="outline"

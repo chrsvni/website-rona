@@ -1,72 +1,86 @@
 'use client'
 
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import {
-  TASK_GUIDES,
-  SCREENING_INDICATORS,
-  calculateScreeningBySystem,
-  type SystemDiagnosisResult,
-} from '@/lib/screening-data'
-import {
+  calculateGuttmanScreening,
+  createInitialTaskInputs,
+  type DomainCode,
+  type GuttmanScreeningResult,
+  type PrerequisiteCheck,
   type ScreeningCategory,
-  type IndicatorAnswers,
-  getInitialAnswers,
-} from '../_components/types'
-import { mapAnswersToBehaviorList } from '../_lib/mappers'
+  type TaskInputRecord,
+} from '@/lib/guttman-instrument'
+import { DEFAULT_PREREQUISITES } from '../_components/types'
 
 export function useScreeningForm() {
   const searchParams = useSearchParams()
   const categoryParam = searchParams.get('category')
   const initialCategory: ScreeningCategory =
-    categoryParam === 'DISGRAFIA' || categoryParam === 'DISKALKULIA'
+    categoryParam === 'DISGRAFIA' ||
+    categoryParam === 'DISKALKULIA' ||
+    categoryParam === 'KOMPREHENSIF'
       ? categoryParam
       : 'DISLEKSIA'
 
   const [category, setCategory] = useState<ScreeningCategory>(initialCategory)
+  const [prerequisites, setPrerequisites] = useState<PrerequisiteCheck>(
+    DEFAULT_PREREQUISITES
+  )
+  const [taskInputs, setTaskInputs] = useState<TaskInputRecord>(() =>
+    createInitialTaskInputs(['DISLEKSIA', 'DISGRAFIA', 'DISKALKULIA'])
+  )
   const [taskProofNotes, setTaskProofNotes] = useState('')
   const [taskProofUrl, setTaskProofUrl] = useState('')
-  const [answers, setAnswers] = useState<IndicatorAnswers>(() =>
-    getInitialAnswers(initialCategory)
-  )
   const [dailyIndication, setDailyIndication] = useState('')
   const [dailyGeneralNote, setDailyGeneralNote] = useState('')
-  const [diagnosisResult, setDiagnosisResult] =
-    useState<SystemDiagnosisResult | null>(null)
 
   function handleCategoryChange(newCategory: ScreeningCategory) {
     setCategory(newCategory)
-    setAnswers(getInitialAnswers(newCategory))
   }
 
-  const activeTaskGuide = TASK_GUIDES[category]
-  const relevantIndicators = SCREENING_INDICATORS.filter(
-    (ind) => ind.category === category
+  function updateTaskField(
+    taskCode: string,
+    fieldKey: string,
+    value: number | boolean
+  ) {
+    setTaskInputs((prev) => ({
+      ...prev,
+      [taskCode]: {
+        ...(prev[taskCode] ?? {}),
+        [fieldKey]: value,
+      },
+    }))
+  }
+
+  const activeDomains: DomainCode[] = useMemo(
+    () =>
+      category === 'KOMPREHENSIF'
+        ? ['DISLEKSIA', 'DISGRAFIA', 'DISKALKULIA']
+        : [category],
+    [category]
   )
 
-  function computeDiagnosis(studentName: string) {
-    const formatted = mapAnswersToBehaviorList(answers)
-    const result = calculateScreeningBySystem(category, formatted, studentName)
-    setDiagnosisResult(result)
-    return result
+  function computePreview(studentName: string): GuttmanScreeningResult {
+    return calculateGuttmanScreening(category, taskInputs, studentName)
   }
 
   return {
     category,
     handleCategoryChange,
+    activeDomains,
+    prerequisites,
+    setPrerequisites,
+    taskInputs,
+    updateTaskField,
     taskProofNotes,
     setTaskProofNotes,
     taskProofUrl,
     setTaskProofUrl,
-    answers,
-    setAnswers,
     dailyIndication,
     setDailyIndication,
     dailyGeneralNote,
     setDailyGeneralNote,
-    diagnosisResult,
-    activeTaskGuide,
-    relevantIndicators,
-    computeDiagnosis,
+    computePreview,
   }
 }

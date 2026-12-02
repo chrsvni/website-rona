@@ -42,10 +42,10 @@ export function GuruModulesSection() {
 
             <div className="bg-[#f0f7fc] p-3 rounded-xl border border-[#BDD8E9]/40 text-[11px] text-[#001D39] space-y-1">
               <span className="font-bold text-[#0A4174] block">
-                Panduan Tugas Siswa:
+                10 Tugas Membaca Siswa:
               </span>
-              <p>• Membaca nyaring teks narasi 2 paragraf</p>
-              <p>• Membaca kartu kata berpola mirip</p>
+              <p>• Kenal huruf, suku kata, kata pendek &amp; kata karangan</p>
+              <p>• Penyebutan cepat angka, baca cerita &amp; pemahaman</p>
             </div>
           </div>
 
@@ -86,10 +86,10 @@ export function GuruModulesSection() {
 
             <div className="bg-[#f0f9fa] p-3 rounded-xl border border-[#BDD8E9]/40 text-[11px] text-[#001D39] space-y-1">
               <span className="font-bold text-[#4E8EA2] block">
-                Panduan Tugas Siswa:
+                10 Tugas Menulis Siswa:
               </span>
-              <p>• Menyalin kalimat dan menulis dikte</p>
-              <p>• Menggambar pola spiral tanpa jeda</p>
+              <p>• Tiru gambar dasar, tulis nama, salin papan tulis &amp; kartu</p>
+              <p>• Dikte kata, tanda baca, kecepatan &amp; menulis bebas</p>
             </div>
           </div>
 
@@ -133,10 +133,10 @@ export function GuruModulesSection() {
 
             <div className="bg-[#f3f7fa] p-3 rounded-xl border border-[#BDD8E9]/40 text-[11px] text-[#001D39] space-y-1">
               <span className="font-bold text-[#49769F] block">
-                Panduan Tugas Siswa:
+                10 Tugas Berhitung Siswa:
               </span>
-              <p>• Menentukan jumlah sekilas (subitizing)</p>
-              <p>• Mengurutkan angka pada garis bilangan</p>
+              <p>• Hitung balok satu per satu, baca angka &amp; nilai tempat</p>
+              <p>• Penjumlahan, pengurangan, bersusun, perkalian &amp; soal cerita</p>
             </div>
           </div>
 

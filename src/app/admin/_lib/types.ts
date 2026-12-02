@@ -15,4 +15,5 @@ export interface CategoryDistributionResult {
   dysCount: number
   dgCount: number
   dcCount: number
+  compCount: number
 }

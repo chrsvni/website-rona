@@ -17,6 +17,7 @@ const CATEGORY_TABS = [
   { label: 'Disleksia', value: 'DISLEKSIA' },
   { label: 'Disgrafia', value: 'DISGRAFIA' },
   { label: 'Diskalkulia', value: 'DISKALKULIA' },
+  { label: '3 Domain', value: 'KOMPREHENSIF' },
 ]
 
 export function GuruRecentScreenings({
@@ -34,8 +35,8 @@ export function GuruRecentScreenings({
               Riwayat Observasi & Skrining Terkini
             </h3>
             <p className="text-xs text-[#49769F]">
-              Hasil pengamatan siswa beserta tingkat risiko dan rekomendasi
-              yang ditetapkan sistem.
+              Hasil skrining siswa beserta skor tanda kesulitan (0–10) dan
+              kategori hasilnya.
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -112,15 +113,19 @@ export function GuruRecentScreenings({
                             ? 'disleksia'
                             : sc.category === 'DISGRAFIA'
                               ? 'disgrafia'
-                              : 'diskalkulia'
+                              : sc.category === 'DISKALKULIA'
+                                ? 'diskalkulia'
+                                : 'secondary'
                         }
                       >
-                        {sc.category}
+                        {sc.category === 'KOMPREHENSIF'
+                          ? '3 DOMAIN'
+                          : sc.category}
                       </Badge>
                     </td>
                     <td className="py-3.5 font-semibold">
-                      {sc.percentageScore}% ({sc.totalScore}/
-                      {sc.maxPossibleScore})
+                      {sc.totalScore}/{sc.maxPossibleScore} ({sc.percentageScore}
+                      %)
                     </td>
                     <td className="py-3.5">
                       <Badge

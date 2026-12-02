@@ -58,13 +58,13 @@ export function useTeacherMutations() {
     const payload = formatTeacherPayload(formData)
 
     if (editingId) {
-      const data = await updateTeacher(editingId, payload)
+      const res = await updateTeacher(editingId, payload)
       await reloadTeachers()
-      return { data, isEdit: true }
+      return { ...res, isEdit: true }
     } else {
-      const data = await createTeacher(payload)
+      const res = await createTeacher(payload)
       await reloadTeachers()
-      return { data, isEdit: false }
+      return { ...res, isEdit: false }
     }
   }
 

@@ -1,6 +1,10 @@
-import { SCREENING_INDICATORS } from '@/lib/screening-data'
+import type {
+  DomainCode,
+  PrerequisiteCheck,
+  ScreeningCategory,
+} from '@/lib/guttman-instrument'
 
-export type ScreeningCategory = 'DISLEKSIA' | 'DISGRAFIA' | 'DISKALKULIA'
+export type { ScreeningCategory, DomainCode, PrerequisiteCheck }
 
 export interface StudentData {
   id: string
@@ -12,27 +16,44 @@ export interface StudentData {
   notes?: string | null
 }
 
-export type IndicatorAnswers = Record<string, { score: number; note: string }>
-
-export function getInitialAnswers(cat: ScreeningCategory): IndicatorAnswers {
-  const relevant = SCREENING_INDICATORS.filter((ind) => ind.category === cat)
-  const initial: IndicatorAnswers = {}
-  relevant.forEach((ind) => {
-    initial[ind.id] = { score: 2, note: '' }
-  })
-  return initial
+export const DEFAULT_PREREQUISITES: PrerequisiteCheck = {
+  normalVisionHearing: true,
+  adequateInstruction: true,
+  noLanguageBarrier: true,
+  toolsReady: true,
+  note: '',
 }
 
 export const STEPS_HEADER = [
-  { num: 1, title: 'Profil Siswa' },
-  { num: 2, title: 'Panduan & Bukti Tugas' },
-  { num: 3, title: 'Observasi Perilaku' },
-  { num: 4, title: 'Indikasi Harian' },
-  { num: 5, title: 'Rekomendasi Sistem' },
+  { num: 1, title: 'Pilih Siswa & Kesiapan' },
+  { num: 2, title: 'Tugas Siswa' },
+  { num: 3, title: 'Hasil Pengamatan' },
+  { num: 4, title: 'Ringkasan Skor' },
 ]
 
-export const CATEGORY_OPTIONS: { label: string; value: ScreeningCategory }[] = [
-  { label: 'Disleksia (Membaca)', value: 'DISLEKSIA' },
-  { label: 'Disgrafia (Menulis)', value: 'DISGRAFIA' },
-  { label: 'Diskalkulia (Berhitung)', value: 'DISKALKULIA' },
+export const CATEGORY_OPTIONS: {
+  label: string
+  subtitle: string
+  value: ScreeningCategory
+}[] = [
+  {
+    label: 'Disleksia (Membaca)',
+    subtitle: '10 Tugas Membaca',
+    value: 'DISLEKSIA',
+  },
+  {
+    label: 'Disgrafia (Menulis)',
+    subtitle: '10 Tugas Menulis',
+    value: 'DISGRAFIA',
+  },
+  {
+    label: 'Diskalkulia (Berhitung)',
+    subtitle: '10 Tugas Berhitung',
+    value: 'DISKALKULIA',
+  },
+  {
+    label: 'Semua 3 Kemampuan',
+    subtitle: 'Membaca, Menulis & Berhitung',
+    value: 'KOMPREHENSIF',
+  },
 ]

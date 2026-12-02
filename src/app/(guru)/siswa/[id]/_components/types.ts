@@ -6,6 +6,9 @@ export interface StudentScreeningItem {
   percentageScore: number
   totalScore: number
   maxPossibleScore: number
+  highestVisibleItem?: string | null
+  isSequential?: boolean
+  instrumentVersion?: string | null
   completedAt?: Date | string | null
   systemRecommendation?: string | null
   taskProofNotes?: string | null

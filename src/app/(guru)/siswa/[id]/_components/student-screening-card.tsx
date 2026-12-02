@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { Sparkles, FileText } from 'lucide-react'
+import { FileText } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { formatDate } from '@/lib/utils'
@@ -24,10 +24,14 @@ export function StudentScreeningCard({
                 ? 'disleksia'
                 : screening.category === 'DISGRAFIA'
                   ? 'disgrafia'
-                  : 'diskalkulia'
+                  : screening.category === 'DISKALKULIA'
+                    ? 'diskalkulia'
+                    : 'secondary'
             }
           >
-            {screening.category}
+            {screening.category === 'KOMPREHENSIF'
+              ? '3 DOMAIN'
+              : screening.category}
           </Badge>
           <h3 className="text-sm font-bold text-[#001D39]">
             {screening.taskName || 'Observasi Tugas'}
@@ -52,9 +56,17 @@ export function StudentScreeningCard({
             Skor Sistem:
           </span>
           <span className="font-bold text-[#001D39]">
-            {screening.percentageScore}% ({screening.totalScore}/
-            {screening.maxPossibleScore})
+            {screening.totalScore}/{screening.maxPossibleScore} (
+            {screening.percentageScore}%)
           </span>
+          {screening.highestVisibleItem && (
+            <span className="block text-[10px] text-[#4E8EA2] mt-0.5">
+              {screening.highestVisibleItem} •{' '}
+              {screening.isSequential
+                ? 'Urutan konsisten'
+                : 'Urutan melompat'}
+            </span>
+          )}
         </div>
         <div className="p-2.5 rounded-xl bg-[#f0f7fc] border border-[#BDD8E9]/40">
           <span className="text-[#49769F] block text-[10px]">
@@ -73,17 +85,6 @@ export function StudentScreeningCard({
           </span>
         </div>
       </div>
-
-      {screening.systemRecommendation && (
-        <div className="bg-[#e8f3fa]/80 p-3.5 rounded-2xl border border-[#7BBDE8]/40 space-y-1 text-xs">
-          <span className="font-bold text-[#0A4174] flex items-center gap-1">
-            <Sparkles className="h-3 w-3" /> Rekomendasi Sistem:
-          </span>
-          <p className="text-[#001D39] leading-relaxed text-[11px] line-clamp-3">
-            {screening.systemRecommendation}
-          </p>
-        </div>
-      )}
 
       <div className="flex items-center justify-between pt-2">
         <span className="text-[11px] text-[#49769F]">

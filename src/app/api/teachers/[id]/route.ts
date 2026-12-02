@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getServerSession } from '@/lib/auth'
+import { resolveLoginUrl, sendTeacherCredentialsEmail } from '@/lib/mailer'
+import { MIN_PASSWORD_LENGTH } from '@/lib/password-utils'
 import type { UserUpdateInput } from '@/generated/prisma/models'
 import bcrypt from 'bcryptjs'
 
@@ -189,9 +191,23 @@ export async function PUT(
           : existingUser.isVerified,
     }
 
-    // Jika admin mengisi password baru (reset password), enkripsi dengan bcrypt
-    if (password && password.toString().trim() !== '') {
-      updateData.password = await bcrypt.hash(password.toString().trim(), 10)
+    const rawPassword =
+      password !== undefined && password !== null
+        ? password.toString().trim()
+        : ''
+
+    // Jika admin mengisi password baru (reset password), validasi dan enkripsi dengan bcrypt
+    if (rawPassword !== '') {
+      if (rawPassword.length < MIN_PASSWORD_LENGTH) {
+        return NextResponse.json(
+          {
+            success: false,
+            error: `Kata sandi baru minimal ${MIN_PASSWORD_LENGTH} karakter.`,
+          },
+          { status: 400 }
+        )
+      }
+      updateData.password = await bcrypt.hash(rawPassword, 10)
     }
 
     const updatedTeacher = await prisma.user.update({
@@ -212,9 +228,39 @@ export async function PUT(
       },
     })
 
+    if (
+      rawPassword !== '' &&
+      session.role === 'ADMIN' &&
+      updatedTeacher.role === 'GURU'
+    ) {
+      const emailNotification = await sendTeacherCredentialsEmail({
+        type: 'PASSWORD_RESET',
+        to: updatedTeacher.email,
+        name: updatedTeacher.name,
+        email: updatedTeacher.email,
+        password: rawPassword,
+        nip: updatedTeacher.nip,
+        schoolName: updatedTeacher.schoolName,
+        homeroomClass: updatedTeacher.homeroomClass,
+        loginUrl: resolveLoginUrl(request),
+      })
+
+      const message = emailNotification.sent
+        ? `Data akun guru berhasil diperbarui dan kata sandi baru telah dikirim ke ${updatedTeacher.email}.`
+        : `Data akun guru berhasil diperbarui, namun email kata sandi baru belum terkirim (${emailNotification.reason || 'gangguan SMTP'}).`
+
+      return NextResponse.json({
+        success: true,
+        data: updatedTeacher,
+        emailNotification,
+        message,
+      })
+    }
+
     return NextResponse.json({
       success: true,
       data: updatedTeacher,
+      emailNotification: { sent: false, skipped: true },
       message: 'Data akun guru berhasil diperbarui.',
     })
   } catch (error) {

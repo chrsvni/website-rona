@@ -1,5 +1,6 @@
 export interface ScreeningDetailItem {
   id: string
+  registrationNumber?: string | null
   category: string
   riskLevel: string
   totalScore: number
@@ -11,6 +12,13 @@ export interface ScreeningDetailItem {
   systemRecommendation?: string | null
   actionPlan?: string | null
   dailyIndication?: string | null
+  dailyGeneralNote?: string | null
+  instrumentVersion?: string | null
+  prerequisiteData?: string | null
+  taskInputs?: string | null
+  guttmanSummary?: string | null
+  highestVisibleItem?: string | null
+  isSequential?: boolean
   completedAt?: Date | string | null
   studentId: string
   student: {

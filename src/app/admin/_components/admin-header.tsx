@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ShieldCheck, GraduationCap, BookOpen } from 'lucide-react'
+import { ShieldCheck, GraduationCap, BookOpen, BarChart3 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 
 export function AdminHeader() {
@@ -30,6 +30,15 @@ export function AdminHeader() {
           <Button className="bg-gradient-to-r from-[#0A4174] to-[#4E8EA2] hover:opacity-95 text-white rounded-2xl text-xs sm:text-sm font-semibold h-11 px-4 shadow-md flex items-center gap-2">
             <BookOpen className="h-4 w-4" />
             <span>Kelola Materi</span>
+          </Button>
+        </Link>
+        <Link href="/admin/instrumen">
+          <Button
+            variant="outline"
+            className="border-[#0A4174] text-[#0A4174] hover:bg-[#e8f3fa] rounded-2xl text-xs sm:text-sm font-semibold h-11 px-4 shadow-sm flex items-center gap-2"
+          >
+            <BarChart3 className="h-4 w-4" />
+            <span>Ringkasan Data Uji</span>
           </Button>
         </Link>
       </div>

@@ -84,8 +84,9 @@ model Bookmark {
 }
 
 model Screening {
-  id                String       @id @default(cuid())
-  studentId         String
+  id                 String       @id @default(cuid())
+  registrationNumber String?      @unique
+  studentId          String
   teacherId         String
   student           Student      @relation(fields: [studentId], references: [id], onDelete: Cascade)
   teacher           User         @relation(fields: [teacherId], references: [id], onDelete: Cascade)
@@ -113,9 +114,17 @@ model Screening {
   // Tingkat Indikasi yang Ditetapkan Sistem: "Rendah" | "Sedang" | "Tinggi"
   riskLevel         String       @default("Rendah")
   
-  // Rekomendasi Otomatis dari Sistem (Rekomendasi diatur oleh sistem bukan guru)
-  systemRecommendation String
-  actionPlan           String    // Rencana tindak lanjut terstruktur
+  // Catatan hasil lama (opsional, fitur rekomendasi sistem dinonaktifkan)
+  systemRecommendation String?
+  actionPlan           String?
+
+  // Metadata & Hasil Skala Guttman (Sesi 1 -> Sesi 2)
+  instrumentVersion    String       @default("GUTTMAN_V1")
+  prerequisiteData     String?      // JSON prasyarat & persiapan sebelum skrining
+  taskInputs           String?      // JSON isian guru Sesi 1 (TA/TB/TC)
+  guttmanSummary       String?      // JSON hasil checklist Guttman Sesi 2 (BA/BB/BC) & rekap
+  highestVisibleItem   String?      // Butir tertinggi yang terlihat (misal: "BA7" atau "-")
+  isSequential         Boolean      @default(true) // Pola berurutan (Ya/Tidak)
   
   status            String       @default("COMPLETED") // "DRAFT" | "COMPLETED"
   completedAt       DateTime?    @default(now())

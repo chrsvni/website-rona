@@ -1,6 +1,8 @@
 import { NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { getServerSession } from '@/lib/auth'
+import { resolveLoginUrl, sendTeacherCredentialsEmail } from '@/lib/mailer'
+import { MIN_PASSWORD_LENGTH } from '@/lib/password-utils'
 import type { UserWhereInput } from '@/generated/prisma/models'
 import bcrypt from 'bcryptjs'
 
@@ -98,9 +100,21 @@ export async function POST(request: Request) {
       )
     }
 
-    if (!password || !password.toString().trim()) {
+    const rawPassword = password ? password.toString().trim() : ''
+
+    if (!rawPassword) {
       return NextResponse.json(
         { success: false, error: 'Kata sandi akun guru wajib diisi.' },
+        { status: 400 }
+      )
+    }
+
+    if (rawPassword.length < MIN_PASSWORD_LENGTH) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: `Kata sandi akun guru minimal ${MIN_PASSWORD_LENGTH} karakter.`,
+        },
         { status: 400 }
       )
     }
@@ -173,7 +187,7 @@ export async function POST(request: Request) {
     }
 
     // Enkripsi kata sandi menggunakan bcrypt
-    const hashedPassword = await bcrypt.hash(password.toString().trim(), 10)
+    const hashedPassword = await bcrypt.hash(rawPassword, 10)
 
     const newTeacher = await prisma.user.create({
       data: {
@@ -203,10 +217,27 @@ export async function POST(request: Request) {
       },
     })
 
+    const emailNotification = await sendTeacherCredentialsEmail({
+      type: 'ACCOUNT_CREATED',
+      to: newTeacher.email,
+      name: newTeacher.name,
+      email: newTeacher.email,
+      password: rawPassword,
+      nip: newTeacher.nip,
+      schoolName: newTeacher.schoolName,
+      homeroomClass: newTeacher.homeroomClass,
+      loginUrl: resolveLoginUrl(request),
+    })
+
+    const message = emailNotification.sent
+      ? `Akun Guru ${newTeacher.name} (Wali ${cleanHomeroom}) berhasil diterbitkan dan informasi login telah dikirim ke ${newTeacher.email}.`
+      : `Akun Guru ${newTeacher.name} (Wali ${cleanHomeroom}) berhasil diterbitkan, namun email otomatis belum terkirim (${emailNotification.reason || 'gangguan SMTP'}).`
+
     return NextResponse.json({
       success: true,
       data: newTeacher,
-      message: `Akun Guru ${newTeacher.name} (Wali ${cleanHomeroom}) berhasil diterbitkan. Guru dapat langsung login menggunakan email/NIP dan kata sandinya.`,
+      emailNotification,
+      message,
     })
   } catch (error) {
     console.error('Error creating teacher account:', error)

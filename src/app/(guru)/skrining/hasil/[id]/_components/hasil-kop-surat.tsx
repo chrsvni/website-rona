@@ -30,7 +30,7 @@ export function HasilKopSurat({ screening }: HasilKopSuratProps) {
           No. Registrasi Skrining
         </span>
         <span className="text-xs font-mono font-bold text-[#0A4174]">
-          {screening.id.toUpperCase()}
+          {screening.registrationNumber || screening.id.toUpperCase()}
         </span>
         <div className="mt-1">
           <Badge

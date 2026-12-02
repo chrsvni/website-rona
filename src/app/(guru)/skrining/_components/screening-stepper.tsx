@@ -6,7 +6,9 @@ interface ScreeningStepperProps {
 }
 
 export function ScreeningStepper({ currentStep }: ScreeningStepperProps) {
-  const progressPercent = ((currentStep - 1) / 4) * 100
+  const totalSteps = STEPS_HEADER.length
+  const progressPercent =
+    totalSteps > 1 ? ((currentStep - 1) / (totalSteps - 1)) * 100 : 0
 
   return (
     <div className="glass-panel p-4 sm:p-6 rounded-3xl">

@@ -1,7 +1,14 @@
 'use client'
 
 import { useState } from 'react'
-import type { TeacherItem, TeacherFormData } from '../_components/types'
+import { generateReadablePassword } from '@/lib/password-utils'
+import { CLASS_OPTIONS, type TeacherItem, type TeacherFormData } from '../_components/types'
+
+export interface SubmittedCredentials {
+  name: string
+  email: string
+  password: string
+}
 
 export function useTeacherForm() {
   const [isModalOpen, setIsModalOpen] = useState(false)
@@ -10,14 +17,24 @@ export function useTeacherForm() {
     name: '',
     email: '',
     nip: '',
-    schoolName: 'SD Negeri Cempaka Putih 01',
-    homeroomClass: 'Kelas 3A',
+    schoolName: '',
+    homeroomClass: CLASS_OPTIONS[0],
     password: '',
   })
   const [showPassword, setShowPassword] = useState(false)
   const [formSubmitting, setFormSubmitting] = useState(false)
   const [formError, setFormError] = useState<string | null>(null)
   const [formSuccess, setFormSuccess] = useState<string | null>(null)
+  const [formWarning, setFormWarning] = useState<string | null>(null)
+  const [submittedCredentials, setSubmittedCredentials] =
+    useState<SubmittedCredentials | null>(null)
+
+  const resetFeedback = () => {
+    setFormError(null)
+    setFormSuccess(null)
+    setFormWarning(null)
+    setSubmittedCredentials(null)
+  }
 
   const handleOpenAdd = () => {
     setEditingId(null)
@@ -25,13 +42,12 @@ export function useTeacherForm() {
       name: '',
       email: '',
       nip: '',
-      schoolName: 'SD Negeri Cempaka Putih 01',
-      homeroomClass: 'Kelas 3A',
-      password: 'password123',
+      schoolName: '',
+      homeroomClass: CLASS_OPTIONS[0],
+      password: generateReadablePassword(),
     })
-    setShowPassword(false)
-    setFormError(null)
-    setFormSuccess(null)
+    setShowPassword(true)
+    resetFeedback()
     setIsModalOpen(true)
   }
 
@@ -46,21 +62,19 @@ export function useTeacherForm() {
       password: '',
     })
     setShowPassword(false)
-    setFormError(null)
-    setFormSuccess(null)
+    resetFeedback()
     setIsModalOpen(true)
   }
 
   const handleGeneratePassword = () => {
-    const randomPass = 'guru' + Math.floor(1000 + Math.random() * 9000)
+    const randomPass = generateReadablePassword()
     setFormData((prev) => ({ ...prev, password: randomPass }))
     setShowPassword(true)
   }
 
   const handleCloseModal = () => {
     setIsModalOpen(false)
-    setFormError(null)
-    setFormSuccess(null)
+    resetFeedback()
   }
 
   return {
@@ -77,6 +91,11 @@ export function useTeacherForm() {
     setFormError,
     formSuccess,
     setFormSuccess,
+    formWarning,
+    setFormWarning,
+    submittedCredentials,
+    setSubmittedCredentials,
+    resetFeedback,
     handleOpenAdd,
     handleOpenEdit,
     handleGeneratePassword,

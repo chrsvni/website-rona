@@ -1,4 +1,5 @@
 import type { TeacherFormData } from '../_components/types'
+import { MIN_PASSWORD_LENGTH } from '@/lib/password-utils'
 
 export interface ValidationResult {
   isValid: boolean
@@ -40,10 +41,18 @@ export function validateTeacherForm(
     }
   }
 
-  if (!isEdit && !formData.password.trim()) {
+  const trimmedPassword = formData.password.trim()
+  if (!isEdit && !trimmedPassword) {
     return {
       isValid: false,
       message: 'Kata sandi akun awal wajib diisi.',
+    }
+  }
+
+  if (trimmedPassword && trimmedPassword.length < MIN_PASSWORD_LENGTH) {
+    return {
+      isValid: false,
+      message: `Kata sandi minimal terdiri dari ${MIN_PASSWORD_LENGTH} karakter.`,
     }
   }
 

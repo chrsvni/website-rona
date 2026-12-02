@@ -18,11 +18,9 @@ export function HasilPengesahan({ screening }: HasilPengesahanProps) {
           </p>
           <div>
             <p className="font-bold text-[#001D39] underline">
-              Drs. H. Mulyadi, M.Pd.
+              Supono, S.Pd., M.M.Pd.
             </p>
-            <p className="text-[10px] text-[#49769F]">
-              NIP. 196803151994031004
-            </p>
+            <p className="text-[10px] text-[#49769F]">NIP.</p>
           </div>
         </div>
 

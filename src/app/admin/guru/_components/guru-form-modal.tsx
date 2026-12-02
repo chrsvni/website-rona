@@ -1,15 +1,21 @@
+import { useState } from 'react'
 import {
   X,
   AlertCircle,
+  AlertTriangle,
   CheckCircle2,
   RefreshCw,
   Eye,
   EyeOff,
+  Copy,
+  Check,
+  Mail,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { CLASS_OPTIONS, type TeacherFormData } from './types'
+import type { SubmittedCredentials } from '../_hooks/use-teacher-form'
 
 interface GuruFormModalProps {
   isOpen: boolean
@@ -21,6 +27,8 @@ interface GuruFormModalProps {
   formSubmitting: boolean
   formError: string | null
   formSuccess: string | null
+  formWarning: string | null
+  submittedCredentials: SubmittedCredentials | null
   onClose: () => void
   onSubmit: (e: React.FormEvent) => void
   onGeneratePassword: () => void
@@ -36,11 +44,34 @@ export function GuruFormModal({
   formSubmitting,
   formError,
   formSuccess,
+  formWarning,
+  submittedCredentials,
   onClose,
   onSubmit,
   onGeneratePassword,
 }: GuruFormModalProps) {
+  const [copied, setCopied] = useState(false)
+
   if (!isOpen) return null
+
+  const isCompleted = Boolean(formSuccess || submittedCredentials)
+
+  const handleCopyCredentials = async () => {
+    if (!submittedCredentials) return
+    const text = [
+      `Halo ${submittedCredentials.name}, berikut akses login RONA Anda:`,
+      `Username (Email): ${submittedCredentials.email}`,
+      `Kata Sandi: ${submittedCredentials.password}`,
+    ].join('\n')
+
+    try {
+      await navigator.clipboard.writeText(text)
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    } catch {
+      setCopied(false)
+    }
+  }
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in">
@@ -57,6 +88,7 @@ export function GuruFormModal({
             </p>
           </div>
           <button
+            type="button"
             onClick={onClose}
             className="p-1.5 rounded-full hover:bg-slate-100 text-[#49769F]"
           >
@@ -72,9 +104,64 @@ export function GuruFormModal({
         )}
 
         {formSuccess && (
-          <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-center gap-2">
-            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600" />
-            <span>{formSuccess}</span>
+          <div className="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2.5">
+            <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-600 mt-0.5" />
+            <div className="space-y-1">
+              <p className="font-semibold">{formSuccess}</p>
+              <p className="text-[11px] text-emerald-700">
+                Ingatkan guru untuk memeriksa kotak masuk atau folder Spam pada
+                emailnya.
+              </p>
+            </div>
+          </div>
+        )}
+
+        {formWarning && submittedCredentials && (
+          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs space-y-3">
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="h-4 w-4 shrink-0 text-amber-600 mt-0.5" />
+              <div className="space-y-1">
+                <p className="font-bold">
+                  Akun Tersimpan, Email Belum Terkirim
+                </p>
+                <p className="text-[11px] text-amber-800 leading-relaxed">
+                  {formWarning}
+                </p>
+              </div>
+            </div>
+            <div className="bg-white border border-amber-200 rounded-xl p-3 space-y-1.5 font-mono text-[11px] text-[#001D39]">
+              <div>
+                <span className="text-[#49769F] font-sans font-semibold">
+                  Username:{' '}
+                </span>
+                {submittedCredentials.email}
+              </div>
+              <div>
+                <span className="text-[#49769F] font-sans font-semibold">
+                  Kata Sandi:{' '}
+                </span>
+                {submittedCredentials.password}
+              </div>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handleCopyCredentials}
+              className="h-8 rounded-xl border-amber-300 bg-white hover:bg-amber-100/60 text-amber-900 text-xs font-semibold flex items-center gap-1.5"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-emerald-600" />
+                  <span>Tersalin!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" />
+                  <span>Salin Username & Kata Sandi</span>
+                </>
+              )}
+            </Button>
           </div>
         )}
 
@@ -89,7 +176,7 @@ export function GuruFormModal({
             <Input
               id="guru-name"
               type="text"
-              placeholder="Contoh: Ibu Cika Kirana, S.Pd."
+              placeholder="Contoh: Cika Kirana, S.Pd."
               value={formData.name}
               onChange={(e) =>
                 setFormData({ ...formData, name: e.target.value })
@@ -152,10 +239,6 @@ export function GuruFormModal({
                 }}
                 className="h-10 rounded-xl text-xs font-mono bg-slate-50 border-[#BDD8E9]"
               />
-              <p className="text-[10px] text-[#49769F]">
-                Standar NIP ASN/PNS: 8 digit tgl lahir + 6 digit TMT + 1 jk + 3
-                nomor urut.
-              </p>
             </div>
           </div>
 
@@ -184,9 +267,6 @@ export function GuruFormModal({
                   </option>
                 ))}
               </select>
-              <p className="text-[10px] text-[#4E8EA2]">
-                Guru hanya akan memegang dan mengobservasi siswa kelas ini.
-              </p>
             </div>
 
             <div className="space-y-1.5">
@@ -199,7 +279,7 @@ export function GuruFormModal({
               <Input
                 id="guru-school"
                 type="text"
-                placeholder="Contoh: SD Negeri Cempaka Putih 01"
+                placeholder="Contoh: SD Negeri 183 Sayuran"
                 value={formData.schoolName}
                 onChange={(e) =>
                   setFormData({ ...formData, schoolName: e.target.value })
@@ -257,9 +337,13 @@ export function GuruFormModal({
                 )}
               </button>
             </div>
-            <p className="text-[11px] text-[#4E8EA2]">
-              Berikan email dan kata sandi ini kepada guru yang bersangkutan
-              untuk login di portal masuk.
+            <p className="text-[11px] text-[#4E8EA2] flex items-start gap-1.5 pt-0.5">
+              <Mail className="h-3.5 w-3.5 shrink-0 mt-0.5 text-[#0A4174]" />
+              <span>
+                {editingId
+                  ? 'Jika sandi baru diisi dan disimpan, pemberitahuan sandi baru akan dikirim otomatis ke email guru.'
+                  : 'Kata sandi awal dibuat acak otomatis (bisa diubah). Username (email) dan kata sandi akan dikirim otomatis ke email guru saat akun diterbitkan.'}
+              </span>
             </p>
           </div>
 
@@ -270,21 +354,23 @@ export function GuruFormModal({
               onClick={onClose}
               className="h-10 rounded-xl text-xs font-semibold border-slate-300"
             >
-              Batal
+              {isCompleted ? 'Tutup' : 'Batal'}
             </Button>
-            <Button
-              type="submit"
-              disabled={formSubmitting}
-              className="h-10 rounded-xl text-xs font-semibold bg-[#0A4174] hover:bg-[#001D39] text-white px-5 shadow-md flex items-center gap-2"
-            >
-              {formSubmitting ? (
-                <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-              ) : (
-                <span>
-                  {editingId ? 'Perbarui Akun Guru' : 'Terbitkan Akun'}
-                </span>
-              )}
-            </Button>
+            {!isCompleted && (
+              <Button
+                type="submit"
+                disabled={formSubmitting}
+                className="h-10 rounded-xl text-xs font-semibold bg-[#0A4174] hover:bg-[#001D39] text-white px-5 shadow-md flex items-center gap-2"
+              >
+                {formSubmitting ? (
+                  <div className="h-4 w-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                ) : (
+                  <span>
+                    {editingId ? 'Perbarui Akun Guru' : 'Terbitkan Akun'}
+                  </span>
+                )}
+              </Button>
+            )}
           </div>
         </form>
       </div>

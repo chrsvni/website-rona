@@ -31,6 +31,7 @@ export default async function AdminDashboardPage() {
         dysCount={distribution.dysCount}
         dgCount={distribution.dgCount}
         dcCount={distribution.dcCount}
+        compCount={distribution.compCount}
         totalScreenings={data.screeningsCount}
       />
 

@@ -48,6 +48,8 @@ export default function AdminGuruCRUDPage() {
         formSubmitting={formState.formSubmitting}
         formError={formState.formError}
         formSuccess={formState.formSuccess}
+        formWarning={formState.formWarning}
+        submittedCredentials={formState.submittedCredentials}
         onClose={formState.handleCloseModal}
         onSubmit={handleSubmitForm}
         onGeneratePassword={formState.handleGeneratePassword}

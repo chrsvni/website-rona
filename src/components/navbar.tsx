@@ -14,14 +14,17 @@ import {
   GraduationCap,
   LogOut,
   ShieldCheck,
+  KeyRound,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ChangePasswordModal } from '@/components/change-password-modal'
 import { useState, useEffect } from 'react'
 import { UserSession } from '@/lib/auth'
 
 export function Navbar() {
   const pathname = usePathname()
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const [changePasswordOpen, setChangePasswordOpen] = useState(false)
   const [user, setUser] = useState<UserSession | null>(null)
   const [loading, setLoading] = useState(true)
   const [loggingOut, setLoggingOut] = useState(false)
@@ -92,7 +95,8 @@ export function Navbar() {
       : []
 
   return (
-    <header className="sticky top-0 z-50 w-full no-print">
+    <>
+      <header className="sticky top-0 z-50 w-full no-print">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-3">
         <div className="glass-panel rounded-2xl px-5 py-3 flex items-center justify-between border border-white/60 shadow-lg shadow-[#0A4174]/5">
           {/* Logo Brand Rona */}
@@ -177,6 +181,18 @@ export function Navbar() {
                     </p>
                   </div>
                 </div>
+
+                {/* Tombol Ganti Kata Sandi Guru */}
+                <button
+                  type="button"
+                  onClick={() => setChangePasswordOpen(true)}
+                  title="Ganti Kata Sandi"
+                  aria-label="Ganti Kata Sandi"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full text-xs font-semibold text-[#0A4174] bg-[#e8f3fa]/80 hover:bg-[#d8ecf8] border border-[#BDD8E9]/70 transition-colors"
+                >
+                  <KeyRound className="h-3.5 w-3.5" />
+                  <span className="hidden xl:inline">Ganti Sandi</span>
+                </button>
 
                 {/* Tombol Logout Guru */}
                 <button
@@ -288,20 +304,42 @@ export function Navbar() {
                     </p>
                   </div>
                 </div>
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={handleLogout}
-                  className="h-8 text-xs text-red-600 border-red-200 hover:bg-red-50 flex items-center gap-1.5"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                  <span>Keluar</span>
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      setMobileMenuOpen(false)
+                      setChangePasswordOpen(true)
+                    }}
+                    className="h-8 text-xs text-[#0A4174] border-[#BDD8E9] hover:bg-[#e8f3fa] flex items-center gap-1.5"
+                  >
+                    <KeyRound className="h-3.5 w-3.5" />
+                    <span>Ganti Sandi</span>
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={handleLogout}
+                    className="h-8 text-xs text-red-600 border-red-200 hover:bg-red-50 flex items-center gap-1.5"
+                  >
+                    <LogOut className="h-3.5 w-3.5" />
+                    <span>Keluar</span>
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
         )}
       </div>
-    </header>
+      </header>
+
+      <ChangePasswordModal
+        isOpen={changePasswordOpen}
+        userName={user.name}
+        userEmail={user.email}
+        onClose={() => setChangePasswordOpen(false)}
+      />
+    </>
   )
 }
